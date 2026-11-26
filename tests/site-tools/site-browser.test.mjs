@@ -14,6 +14,55 @@ const TYPES = {
   '.txt': 'text/plain'
 };
 
+async function assertLinks(page, base, routes) {
+  const internal = new Map();
+  const external = new Set();
+  for (const route of routes) {
+    await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+    const links = await page.locator('a[href]').evaluateAll(items => items.map(a => a.href));
+    for (const value of links) {
+      const url = new URL(value);
+      if (url.origin === new URL(base).origin) {
+        assert.ok(url.pathname.startsWith(new URL(base).pathname + '/'), 'Link fora do site: ' + value);
+        const fragment = url.hash ? decodeURIComponent(url.hash.slice(1)) : '';
+        url.hash = '';
+        if (!internal.has(url.href)) internal.set(url.href, new Set());
+        if (fragment) internal.get(url.href).add(fragment);
+      } else {
+        assert.equal(url.protocol, 'https:', 'Link externo deve usar HTTPS: ' + value);
+        external.add(value.split('#')[0]);
+      }
+    }
+  }
+  for (const [url, fragments] of internal) {
+    let response;
+    try { response = await page.goto(url, { waitUntil: 'domcontentloaded' }); }
+    catch (error) { throw new Error('Página interna indisponível: ' + url, { cause: error }); }
+    assert.ok(response?.ok(), 'Página interna indisponível: ' + url);
+    for (const fragment of fragments) {
+      const found = await page.evaluate(id => !!document.getElementById(id) || !!document.getElementsByName(id).length, fragment);
+      assert.ok(found, 'Âncora inexistente: ' + url + '#' + fragment);
+    }
+  }
+  return external;
+}
+
+async function assertExternalLinks(links, request = fetch) {
+  await Promise.all([...links].map(async value => {
+    const url = new URL(value);
+    assert.equal(url.protocol, 'https:');
+    assert.ok(!url.username && !url.password && !url.port, 'Endereço externo inseguro');
+    let response;
+    try {
+      response = await request(value, { method: 'GET', signal: AbortSignal.timeout(20000), redirect: 'follow' });
+      await response.body?.cancel();
+    } catch (error) {
+      throw new Error('Não foi possível verificar link externo: ' + value, { cause: error });
+    }
+    assert.ok(response.ok, 'Link externo indisponível (' + response.status + '): ' + value);
+  }));
+}
+
 async function assertRendered(page, url) {
   const failures = [];
   const failed = request => failures.push(request.resourceType());
@@ -80,7 +129,8 @@ test('site completo carrega CSS, fontes e imagens; falhas bloqueiam a publicaç�
         const localPath = pathname.slice(mount.length);
         const file = path.resolve(root, '.' + localPath + (localPath.endsWith('/') ? 'index.html' : ''));
         if (!file.startsWith(root + path.sep)) { res.writeHead(404).end(); return; }
-        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(await readFile(file));
+        const contents = await readFile(file);
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(contents);
       } catch { res.writeHead(404).end(); }
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -99,6 +149,16 @@ test('site completo carrega CSS, fontes e imagens; falhas bloqueiam a publicaç�
         : ['/', '/estudos/', '/estudos/' + chapters[0]];
       for (const route of routes) await assertRendered(page, base + route);
     }
+    const allRoutes = ['/', '/404.html', '/estudos/', ...chapters.map(file => '/estudos/' + file)];
+    const external = await assertLinks(page, base, allRoutes);
+    await assertExternalLinks(external);
+    await assert.rejects(() => assertExternalLinks(new Set(['https://example.invalid/ausente']), async () => ({ ok: false, status: 404 })), /404/);
+    const faulty = await browser.newContext();
+    await faulty.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+    await faulty.route(base + '/erro-link/', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<a href="../pagina-inexistente.html">Teste</a>' }));
+    const faultyPage = await faulty.newPage();
+    await assert.rejects(() => assertLinks(faultyPage, base, ['/erro-link/']), /Página interna indisponível/);
+    await faulty.close();
     await context.close();
 
     // Deliberate defects are injected in the test browser only, never into source.

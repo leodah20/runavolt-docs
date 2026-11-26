@@ -39,7 +39,7 @@ jobs:
         run: npm ci --prefix tests/site-tools --ignore-scripts
       - name: Preparar Chromium de teste
         run: node tests/site-tools/node_modules/playwright/cli.js install --with-deps chromium
-      - name: Conferir tema, CSS, fontes e imagens no navegador
+      - name: Conferir links, tema, CSS, fontes e imagens
         run: node --test tests/site-tools/site-browser.test.mjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
