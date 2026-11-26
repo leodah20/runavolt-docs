@@ -1,0 +1,9 @@
+{
+  "name": "runavolt-static-site-checks",
+  "private": true,
+  "description": "Browser tooling isolated from the Central runtime.",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.56.1"
+  }
+}

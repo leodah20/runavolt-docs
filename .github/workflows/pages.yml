@@ -1,0 +1,58 @@
+name: Publicar site de arquitetura e estudos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site-src/**'
+      - 'estudos/**'
+      - 'scripts/build-site.mjs'
+      - 'scripts/site-content-guard.mjs'
+      - 'tests/site.test.mjs'
+      - 'tests/site-tools/**'
+      - 'web/brand/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Validar site e bloquear conteúdo sensível
+        run: node --test tests/site.test.mjs
+      - name: Gerar site estático
+        run: node scripts/build-site.mjs
+      - name: Instalar ferramentas isoladas do teste visual
+        run: npm ci --prefix tests/site-tools --ignore-scripts
+      - name: Preparar Chromium de teste
+        run: node tests/site-tools/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Conferir tema, CSS, fontes e imagens no navegador
+        run: node --test tests/site-tools/site-browser.test.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
