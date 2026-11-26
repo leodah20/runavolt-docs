@@ -47,7 +47,7 @@ async function assertLinks(page, base, routes) {
   return external;
 }
 
-async function assertExternalLinks(links, request = fetch) {
+async function assertExternalLinks(links, request = fetch, warn = message => console.warn('::warning::' + message)) {
   await Promise.all([...links].map(async value => {
     const url = new URL(value);
     assert.equal(url.protocol, 'https:');
@@ -56,8 +56,13 @@ async function assertExternalLinks(links, request = fetch) {
     try {
       response = await request(value, { method: 'GET', signal: AbortSignal.timeout(20000), redirect: 'follow' });
       await response.body?.cancel();
-    } catch (error) {
-      throw new Error('Não foi possível verificar link externo: ' + value, { cause: error });
+    } catch {
+      warn('Link externo não verificado (falha de conexão ou tempo esgotado): ' + value);
+      return;
+    }
+    if (!response.ok && (response.status >= 500 || [401, 403, 408, 429].includes(response.status))) {
+      warn('Link externo não verificado (HTTP ' + response.status + '): ' + value);
+      return;
     }
     assert.ok(response.ok, 'Link externo indisponível (' + response.status + '): ' + value);
   }));
@@ -153,6 +158,15 @@ test('site completo carrega CSS, fontes e imagens; falhas bloqueiam a publicaç�
     const external = await assertLinks(page, base, allRoutes);
     await assertExternalLinks(external);
     await assert.rejects(() => assertExternalLinks(new Set(['https://example.invalid/ausente']), async () => ({ ok: false, status: 404 })), /404/);
+    const warnings = [];
+    const fakeLinks = new Set(['https://example.invalid/instavel', 'https://example.invalid/timeout']);
+    await assertExternalLinks(fakeLinks, async url => {
+      if (url.endsWith('/timeout')) throw new Error('timeout simulado');
+      return { ok: false, status: 503 };
+    }, message => warnings.push(message));
+    assert.equal(warnings.length, 2);
+    assert.ok(warnings.some(message => message.includes('/instavel') && message.includes('503')));
+    assert.ok(warnings.some(message => message.includes('/timeout') && message.includes('conexão')));
     const faulty = await browser.newContext();
     await faulty.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
     await faulty.route(base + '/erro-link/', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<a href="../pagina-inexistente.html">Teste</a>' }));
