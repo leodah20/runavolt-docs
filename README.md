@@ -1,10 +1,14 @@
-# Runavolt: arquitetura e estudos
+# Runavolt Docs
 
-Documentação pública e estática da Central de Chamados. Contém o mapa de arquitetura, 13 capítulos de estudos, recursos visuais e testes da publicação.
+![Arquitetura Runavolt: diagramas e exemplos didáticos. Banner orbital roxo sobre fundo grafite.](site-src/readme-banner.svg)
 
-Site: https://leodah20.github.io/runavolt-docs/
+**[Abrir o mapa de arquitetura](https://leodah20.github.io/runavolt-docs/) · [Ler os capítulos](https://leodah20.github.io/runavolt-docs/estudos/) · [Ver a Central em ação](https://leodah20.github.io/runavolt-blog-publico/demonstracao/)**
 
-## Código da Central
+Documentação pública da Central de Chamados da Runavolt. O mapa explica como registros, histórico e evidências ajudam a acompanhar um atendimento e preparar o relatório mensal. Os 13 capítulos detalham as decisões técnicas com diagramas e exemplos fictícios.
+
+Quer ver a interface em vez dos diagramas? A demonstração no Blog mostra as telas reais da Central em um cenário inventado, com capturas e vídeos para PC e celular.
+
+## O que fica privado
 
 O código da aplicação é privado e não faz parte deste repositório. As referências a nomes de módulos e funções nos capítulos são explicações técnicas, não acesso à implementação. O site não consulta a Central nem recebe banco, anexos, mensagens, sessões, chaves ou logs. Exemplos de caminhos e dados são fictícios. Recursos descritos como locais podem não estar disponíveis em outras instalações.
 
