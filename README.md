@@ -2,9 +2,9 @@
 
 ![Arquitetura Runavolt: diagramas e exemplos didáticos. Banner orbital roxo sobre fundo grafite.](site-src/readme-banner.svg)
 
-**[Abrir o mapa de arquitetura](https://leodah20.github.io/runavolt-docs/) · [Ler os capítulos](https://leodah20.github.io/runavolt-docs/estudos/) · [Ver a Central em ação](https://leodah20.github.io/runavolt-blog-publico/demonstracao/)**
+**[Abrir o mapa de arquitetura](https://leodah20.github.io/runavolt-blog-publico/) · [Ler os capítulos](https://leodah20.github.io/runavolt-blog-publico/estudos/) · [Ver a Central em ação](https://leodah20.github.io/runavolt-blog-publico/demonstracao/)**
 
-Documentação pública da Central de Chamados da Runavolt. O mapa explica como registros, histórico e evidências ajudam a acompanhar um atendimento e preparar o relatório mensal. Os 13 capítulos detalham as decisões técnicas com diagramas e exemplos fictícios.
+Documentação pública da Central de Chamados da Runavolt. Os links acima abrem a versão atual do Blog. O mapa explica como registros, histórico e evidências ajudam a acompanhar um atendimento e preparar o relatório mensal. Os 13 capítulos detalham as decisões técnicas com diagramas e exemplos fictícios.
 
 Quer ver a interface em vez dos diagramas? A demonstração no Blog mostra as telas reais da Central em um cenário inventado, com capturas e vídeos para PC e celular.
 
