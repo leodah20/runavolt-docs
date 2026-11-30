@@ -82,6 +82,17 @@ test('gera o site público de arquitetura e estudos sem dados operacionais', asy
     const files = walk(outDir);
     const htmlFiles = files.filter(file => file.endsWith('.html'));
     assert.equal(htmlFiles.length, result.pages);
+    const wordmark = readFileSync(path.join(outDir, 'assets/brand/runavolt-wordmark.svg'), 'utf8');
+    const logoPaths = [...wordmark.matchAll(/<path [^>]*\bd="([^"]+)"/g)];
+    assert.equal(logoPaths.length, 2);
+    const banner = readFileSync(new URL('../site-src/readme-banner.svg', import.meta.url), 'utf8');
+    for (const [, geometry] of logoPaths) assert.ok(banner.includes(geometry));
+    for (const file of htmlFiles) {
+      const html = readFileSync(file, 'utf8');
+      assert.match(html, /<header[\s\S]*?runavolt-wordmark\.svg#letters[\s\S]*?<\/header>/);
+      assert.match(html, /<footer[\s\S]*?runavolt-wordmark\.svg#letters[\s\S]*?<\/footer>/);
+      assert.doesNotMatch(html, /<strong>RUNAVOLT<\/strong>/);
+    }
 
     for (const required of ['index.html', '404.html', 'estudos/index.html', 'robots.txt', 'sitemap.xml', '.nojekyll']) {
       assert.ok(existsSync(path.join(outDir, required)), `faltou ${required}`);

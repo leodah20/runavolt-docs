@@ -73,8 +73,9 @@ button,input{font:inherit}
 .brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;flex:0 0 auto}
 .brand:hover{color:var(--ink)}
 .brand-mark{width:34px;height:34px}
-.brand-text{display:flex;flex-direction:column;line-height:1.08}
-.brand-text strong{font-family:var(--font-display);font-size:1.02rem;letter-spacing:.14em}
+.brand-text{display:flex;flex-direction:column;gap:4px;line-height:1.08}
+.rv-wordmark{display:block;width:136px;height:auto;max-width:100%;color:inherit}
+.footer-brand .rv-wordmark{display:inline-block;vertical-align:middle;margin-inline-end:4px}
 .brand-text small{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .site-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .site-nav a{color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:.92rem;padding:9px 12px;border-radius:999px}
@@ -409,7 +410,7 @@ body::before{background:
 }
 @media(max-width:560px){
   .container{width:min(calc(100% - 28px),var(--max))}
-  .brand-text{display:none}
+  .brand-text .rv-wordmark{width:106px}
   .site-nav{gap:2px}
   .site-nav a{padding:8px 9px;font-size:.8rem}
   .hero{padding-top:42px}

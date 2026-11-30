@@ -36,7 +36,11 @@
     <path fill="#f4f1ea" d="M9 8h22l7 7v7l-6 6h-5l12 12H28L17 29v11H9V29l11-11h8v-3H18l-9 9Z"/>
     <circle cx="28" cy="16.5" r="3" fill="#b69aff"/><circle cx="32.5" cy="36.5" r="2.5" fill="#7c3aed"/>
   </g>
-  <text x="123" y="84" fill="#c5a6ff" font-family="monospace" font-size="16" letter-spacing="2">RUNAVOLT / CAMPO ORBITAL</text>
+  <g transform="translate(123 68) scale(.69)" fill="none" stroke-linejoin="bevel">
+    <path stroke="#f4f1ea" stroke-width="3" d="M2 30V2h18l6 6v7l-5 5H11m8 0 10 10M40 2v21l7 7h11l6-6V2M77 30V2h7l19 26V2M113 30V10l8-8h16v28m-24-10h24M149 2l12 28h5l12-28M191 2h14l6 6v16l-6 6h-14l-6-6V8zM223 2v28h21m0-28h25m-12 0v28"/>
+    <path stroke="#ae84ff" stroke-width="4" d="M11 2h6m29 28h7m84 0h-6"/>
+  </g>
+  <text x="327" y="84" fill="#c5a6ff" font-family="monospace" font-size="16" letter-spacing="2">/ CAMPO ORBITAL</text>
   <text x="59" y="154" fill="#f4efff" font-family="Segoe UI, sans-serif" font-size="48" font-weight="700">Arquitetura Runavolt<tspan fill="#92f5dd">.</tspan></text>
   <text x="61" y="194" fill="#c9bedb" font-family="Segoe UI, sans-serif" font-size="22">Diagramas e exemplos didáticos.</text>
   <path d="M60 236h998v9H60z" fill="url(#marks)" opacity=".62"/><path d="M60 245h998" stroke="#5d5275"/>

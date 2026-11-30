@@ -334,6 +334,7 @@ function renderPage({ title, description, canonical, base, bodyClass, content, e
   return readFile(path.join(SITE_SRC, 'layout.html'), 'utf8')
     .then(layout => layout
       .replaceAll('{{CONTENT}}', content)
+      .replaceAll('{{WORDMARK}}', '<svg class="rv-wordmark" viewBox="0 0 272 33" width="136" height="17" aria-hidden="true" focusable="false"><use href="{{BASE}}assets/brand/runavolt-wordmark.svg#letters"></use></svg>')
       .replaceAll('{{EXTRA_HEAD}}', extraHead)
       .replaceAll('{{TITLE}}', escapeHtml(title))
       .replaceAll('{{DESCRIPTION}}', escapeAttr(description))
@@ -464,6 +465,7 @@ async function copyAssets(outDir) {
   await cp(path.join(SITE_SRC, 'vendor', 'mermaid', 'LICENSE'), path.join(mermaid, 'LICENSE'));
   await cp(path.join(ROOT, 'web', 'brand', 'fonts'), path.join(assets, 'fonts'), { recursive: true });
   await cp(path.join(ROOT, 'web', 'brand', 'runavolt.svg'), path.join(assets, 'brand', 'runavolt.svg'));
+  await cp(path.join(ROOT, 'web', 'brand', 'runavolt-wordmark.svg'), path.join(assets, 'brand', 'runavolt-wordmark.svg'));
   await cp(path.join(ROOT, 'web', 'brand', 'app-512.png'), path.join(assets, 'brand', 'app-512.png'));
 }
 
